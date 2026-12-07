@@ -34,8 +34,13 @@ fs.copyFileSync(configFile, path.join(here, "ui", "gui.json"));
 fs.rmSync(path.join(tauri, "backend"), { recursive: true, force: true });
 fs.cpSync(backendDir, path.join(tauri, "backend"), { recursive: true });
 
-const icon = spawnSync("cargo", ["tauri", "icon", path.join(configDir, "icon.png"), "-o", path.join(tauri, "icons")], { stdio: "inherit" });
-if (icon.status !== 0) fail("cargo tauri icon failed" + (icon.error ? ": " + icon.error.message : ""));
+// TAURI_CLI: the Tauri CLI command, e.g. "tauri" from npm (@tauri-apps/cli)
+const [cli, ...cliArgs] = (process.env.TAURI_CLI || "cargo tauri").split(" ");
+// Windows runs an npm command (tauri.cmd) only through the shell, which needs the paths quoted
+const win = process.platform === "win32", q = s => (win ? '"' + s + '"' : s);
+const icon = spawnSync(cli, [...cliArgs, "icon", q(path.join(configDir, "icon.png")), "-o", q(path.join(tauri, "icons"))],
+  { stdio: "inherit", shell: win });
+if (icon.status !== 0) fail(cli + " icon failed" + (icon.error ? ": " + icon.error.message : ""));
 
 const depends = app.linux_depends || {};
 const conf = {

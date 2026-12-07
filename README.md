@@ -45,8 +45,10 @@ to a command line package of the same tool.
 
 ## Build locally
 
-Needs Node, Rust, `cargo install tauri-cli --version "^2"` and, on Linux,
-the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+Needs Node, Rust, the Tauri CLI (`cargo install tauri-cli --version "^2"`,
+or `npm install -g @tauri-apps/cli@^2` with `TAURI_CLI=tauri` set for
+`prepare.js`) and, on Linux, the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
 node prepare.js <config_dir> <backend_dir> [version]

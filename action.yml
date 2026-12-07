@@ -40,9 +40,13 @@ runs:
       with:
         workspaces: ${{ github.action_path }}/src-tauri
 
-    - name: Install tauri-cli
+    # prebuilt, instead of minutes of compiling with cargo install tauri-cli
+    - name: Install the Tauri CLI
       shell: bash
-      run: cargo tauri --version || cargo install tauri-cli --version "^2" --locked
+      run: |
+        npm install -g @tauri-apps/cli@^2
+        tauri --version
+        echo "TAURI_CLI=tauri" >> "$GITHUB_ENV"
 
     - name: Prepare
       shell: bash
@@ -53,7 +57,7 @@ runs:
       working-directory: ${{ github.action_path }}/src-tauri
       run: |
         case "$RUNNER_OS" in Linux) b=deb,rpm ;; macOS) b=dmg ;; Windows) b=nsis ;; esac
-        cargo tauri build --bundles "$b"
+        tauri build --bundles "$b"
 
     - name: Check the .deb
       if: runner.os == 'Linux'
