@@ -1,0 +1,82 @@
+name: Build tauri-cli-gui
+description: Builds the Tauri GUI for a command line tool from its gui.json, icon.png and backend folder, as installers for the runner's OS.
+inputs:
+  config_dir:
+    description: Folder with gui.json and icon.png, relative to the workspace.
+    required: true
+  backend_dir:
+    description: Folder with the executable app.executable (.exe on Windows) and anything it needs next to it, relative to the workspace.
+    required: true
+  version:
+    description: The app's version, <major>.<minor>.<patch>.
+    default: 0.0.0
+  check_flags:
+    description: Fail if a flag of gui.json is not in the output of <executable> --help.
+    default: "true"
+outputs:
+  bundles_dir:
+    description: Folder with the installers (Linux .deb and .rpm, macOS .dmg, Windows NSIS .exe).
+    value: ${{ steps.collect.outputs.dir }}
+runs:
+  using: composite
+  steps:
+    - name: Linux build dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev
+
+    - name: Check gui.json flags against --help
+      if: inputs.check_flags == 'true'
+      shell: bash
+      run: |
+        exe="${{ inputs.backend_dir }}/$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app.executable' "${{ inputs.config_dir }}/gui.json")"
+        # some tools exit non-zero after --help; the flag check decides
+        help=$("$exe" --help 2>&1 || true)
+        printf '%s\n' "$help" | node "${{ github.action_path }}/check_flags.js" "${{ inputs.config_dir }}/gui.json"
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: ${{ github.action_path }}/src-tauri
+
+    - name: Install tauri-cli
+      shell: bash
+      run: cargo tauri --version || cargo install tauri-cli --version "^2" --locked
+
+    - name: Prepare
+      shell: bash
+      run: node "${{ github.action_path }}/prepare.js" "${{ inputs.config_dir }}" "${{ inputs.backend_dir }}" "${{ inputs.version }}"
+
+    - name: Build
+      shell: bash
+      working-directory: ${{ github.action_path }}/src-tauri
+      run: |
+        case "$RUNNER_OS" in Linux) b=deb,rpm ;; macOS) b=dmg ;; Windows) b=nsis ;; esac
+        cargo tauri build --bundles "$b"
+
+    - name: Check the .deb
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        read -r pkg exe < <(node -p 'const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app; a.package_name + " " + a.executable' "${{ inputs.config_dir }}/gui.json")
+        sudo apt-get install -y "${{ github.action_path }}"/src-tauri/target/release/bundle/deb/*.deb
+        test -x "/usr/bin/$pkg"
+        # not on the PATH, where a command line package may put its own binary
+        test ! -e "/usr/bin/$exe"
+        test -x "/usr/lib/$pkg/backend/$exe"
+        # 126/127: it cannot be started, e.g. a shared library is missing
+        rc=0; "/usr/lib/$pkg/backend/$exe" --help > /dev/null 2>&1 || rc=$?
+        [ "$rc" -lt 126 ] || { echo "/usr/lib/$pkg/backend/$exe does not run (exit code $rc)"; exit 1; }
+
+    - name: Collect installers
+      id: collect
+      shell: bash
+      run: |
+        dir="$RUNNER_TEMP/tauri-cli-gui-bundles"
+        mkdir -p "$dir"
+        cd "${{ github.action_path }}/src-tauri/target/release/bundle"
+        cp deb/*.deb rpm/*.rpm dmg/*.dmg nsis/*.exe "$dir" 2>/dev/null || true
+        ls -l "$dir"
+        test -n "$(ls "$dir")"
+        echo "dir=$dir" >> "$GITHUB_OUTPUT"

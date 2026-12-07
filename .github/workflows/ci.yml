@@ -1,0 +1,45 @@
+name: CI
+
+# Tests args.js against the example configs, then builds the installers for
+# every OS through action.yml, with examples/echo as the config and a tiny
+# echo_args program as the backend.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: node --test tests/
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v6
+    - name: echo backend
+      run: |
+        ext=; [ "$RUNNER_OS" = Windows ] && ext=.exe
+        mkdir backend
+        rustc -O -o "backend/echo_args$ext" examples/echo/echo_args.rs
+    - uses: ./
+      id: gui
+      with:
+        config_dir: examples/echo
+        backend_dir: backend
+        version: 0.1.0
+    - uses: actions/upload-artifact@v4
+      with:
+        name: echo-gui-${{ runner.os }}
+        path: ${{ steps.gui.outputs.bundles_dir }}

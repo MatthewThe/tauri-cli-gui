@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "app": {
+    "name": "Echo",
+    "package_name": "echo-args-gui",
+    "identifier": "io.github.matthewthe.echo-args",
+    "executable": "echo_args",
+    "description": "Prints its arguments; the backend of the tauri-cli-gui CI build"
+  },
+  "options": [
+    { "flag": "--files", "type": "file-list", "section": "main", "pass": "values", "label": "Files", "help": "Any files." },
+    { "flag": "--out", "type": "folder", "section": "main", "label": "Output folder", "help": "Any folder." },
+    { "flag": "--count", "type": "number", "section": "advanced", "min": 0, "step": 1, "label": "Count", "help": "A number." },
+    { "flag": "--verbose", "type": "checkbox", "section": "advanced", "label": "Verbose", "help": "A checkbox." }
+  ]
+}

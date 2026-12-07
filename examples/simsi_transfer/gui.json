@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "app": {
+    "name": "SIMSI-Transfer",
+    "package_name": "simsi-transfer-gui",
+    "identifier": "com.kusterlab.simsi-transfer",
+    "executable": "simsi_transfer",
+    "description": "Transfer of identifications across MS/MS spectra clusters",
+    "homepage": "https://github.com/kusterlab/SIMSI-Transfer",
+    "publisher": "Kuster lab",
+    "license": "Apache-2.0"
+  },
+  "tabs": [
+    { "id": "single", "label": "MaxQuant search" },
+    { "id": "meta", "label": "Meta input file" }
+  ],
+  "options": [
+    { "flag": "--mq_txt_folder", "type": "folder", "section": "main", "tab": "single", "required": true,
+      "label": "MaxQuant txt folder", "help": "Path to MaxQuant combined/txt output folder." },
+    { "flag": "--raw_folder", "type": "folder", "section": "main", "tab": "single", "required": true,
+      "label": "Raw file folder", "help": "Folder containing .raw or .mzML files." },
+    { "flag": "--tmt_reporter_correction_file", "type": "file", "section": "main", "tab": "single",
+      "label": "TMT correction factor file (optional)", "extensions": ["txt"],
+      "help": "TMT correction factor file, as exported from MaxQuant." },
+    { "flag": "--meta_input_file", "type": "file", "section": "main", "tab": "meta", "required": true,
+      "label": "Meta input file", "extensions": ["tsv", "txt"],
+      "help": "Tab separated file with a header line followed by rows containing mq_txt_folder, raw_folder and, optionally, tmt_reporter_correction_file." },
+    { "flag": "--output_folder", "type": "folder", "section": "main", "required": true,
+      "label": "Output folder", "help": "SIMSI output folder; it will contain the MaRaCluster results and a summaries folder with the SIMSI results in MaxQuant output format." },
+    { "flag": "--tmt_ms_level", "type": "select", "section": "main", "choices": ["ms2", "ms3"], "default": "ms2",
+      "label": "TMT MS level", "help": "MS level of TMT quantification." },
+    { "flag": "--tmt_requantify", "type": "checkbox", "section": "main",
+      "label": "Requantify TMT reporter ions", "help": "Re-quantify the TMT reporter ions directly from the raw files; solves wrong scan assignments in msmsScans.txt, especially in MS3 data." },
+    { "flag": "--stringencies", "type": "text", "section": "advanced", "placeholder": "20,15,10",
+      "label": "Stringencies", "help": "Comma separated clustering thresholds at which to produce cluster files; higher is stricter." },
+    { "flag": "--cache_folder", "type": "folder", "section": "advanced", "placeholder": "<output folder>",
+      "label": "Cache folder", "help": "Stores mzML, extracted TMT intensities and MaRaCluster dat files for reuse across SIMSI runs." },
+    { "flag": "--num_threads", "type": "number", "section": "advanced", "min": 1, "step": 1, "placeholder": "min(4, CPU cores)",
+      "label": "Threads", "help": "Number of threads." },
+    { "flag": "--ambiguity_decision", "type": "select", "section": "advanced", "choices": ["majority", "all", "keep_all"], "placeholder": "majority",
+      "label": "PTM ambiguity decision", "help": "majority: the most frequent modified sequence of the cluster. all: unmodified sequence with all observed PTM positions. keep_all: one PSM per identified peptide of the cluster." },
+    { "flag": "--maximum_pep", "type": "number", "section": "advanced", "min": 0, "max": 100, "step": 1, "placeholder": "100",
+      "label": "Max. PEP (%)", "help": "Maximum posterior error probability in percent of PSMs considered for transfers." },
+    { "flag": "--filter_decoys", "type": "checkbox", "section": "advanced",
+      "label": "Filter decoys", "help": "Remove decoys from the MaxQuant results before transfer." },
+    { "flag": "--add_plotting_columns", "type": "checkbox", "section": "advanced",
+      "label": "Add plotting columns", "help": "Keep columns needed by e.g. TMT curve plotting tools." }
+  ]
+}

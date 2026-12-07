@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>tauri-cli-gui</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <button id="open-params" title="Open parameter file (Ctrl+O)">Open parameters…</button>
+    <button id="save-params" title="Save parameter file (Ctrl+S)">Save parameters…</button>
+    <span class="spacer"></span>
+    <button id="help">Help</button>
+  </header>
+
+  <main>
+    <section class="form">
+      <div id="tabs" class="tabs" role="tablist" hidden></div>
+      <form id="main-options"></form>
+      <details>
+        <summary>Advanced</summary>
+        <form id="advanced-options"></form>
+      </details>
+      <label class="field">
+        <span class="label">Extra command line parameters</span>
+        <input id="extra" type="text" placeholder='e.g. --flag "/path/with spaces"' spellcheck="false">
+      </label>
+      <button id="run" class="primary">Run</button>
+    </section>
+
+    <section class="log">
+      <div class="log-bar">
+        <span class="label">Command line output</span>
+        <span class="spacer"></span>
+        <button id="clear-log">Clear log</button>
+        <button id="save-log">Save log…</button>
+      </div>
+      <pre id="log" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span id="version"></span>
+    <span id="footer"></span>
+  </footer>
+
+  <dialog id="help-dialog">
+    <h2 id="help-title">Help</h2>
+    <div id="help-body"></div>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <script src="args.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "app": {
+    "name": "PickedGroupFDR",
+    "package_name": "picked-group-fdr-gui",
+    "identifier": "com.kusterlab.picked-group-fdr",
+    "executable": "picked_group_fdr",
+    "description": "Protein group-level FDR control",
+    "homepage": "https://github.com/kusterlab/picked_group_fdr",
+    "publisher": "Kuster lab",
+    "license": "Apache-2.0",
+    "help_html": "<p>Example config: the flags are those of <code>python -m picked_group_fdr</code>. Its GUI also runs rescoring and quantification steps, which first need a command line entry point for picked_group_fdr.pipeline.</p>"
+  },
+  "tabs": [
+    { "id": "maxquant", "label": "MaxQuant input" },
+    { "id": "percolator", "label": "Percolator input" }
+  ],
+  "options": [
+    { "flag": "--mq_evidence", "type": "file-list", "section": "main", "tab": "maxquant", "required": true, "pass": "values",
+      "label": "Evidence files", "extensions": ["txt"], "help": "MaxQuant evidence.txt file(s)." },
+    { "flag": "--do_quant", "type": "checkbox", "section": "main", "tab": "maxquant",
+      "label": "Quantify protein groups", "help": "Calculate summed intensity, iBAQ and LFQ intensities." },
+    { "flag": "--lfq_min_peptide_ratios", "type": "number", "section": "main", "tab": "maxquant", "min": 1, "step": 1, "default": 2,
+      "enabled_if": { "flag": "--do_quant", "value": true },
+      "label": "LFQ min. peptide ratios", "help": "Minimum number of common peptides between two samples to qualify for calculating a peptide ratio in LFQ." },
+    { "flag": "--perc_evidence", "type": "file-list", "section": "main", "tab": "percolator", "required": true, "pass": "values",
+      "label": "Percolator output files", "extensions": ["tab", "tsv", "txt"], "help": "Percolator output file(s) with PSMs or peptides." },
+    { "flag": "--fasta", "type": "file-list", "section": "main", "required": true, "pass": "values",
+      "label": "Fasta files", "extensions": ["fasta", "fa"],
+      "help": "Fasta file(s) to map peptides to proteins, without decoy sequences. Each file gets its own digestion parameters.",
+      "columns": [
+        { "flag": "--enzyme", "type": "select", "label": "Enzyme", "default": "trypsin",
+          "choices": ["trypsin", "trypsinp", "no_enzyme", "elastase", "pepsin", "proteinasek", "thermolysin", "chymotrypsin", "chymotrypsin+", "lys-n", "lys-c", "lys-cp", "arg-c", "asp-n", "glu-c"] },
+        { "flag": "--digestion", "type": "select", "label": "Digestion", "default": "full", "choices": ["full", "semi", "none"] },
+        { "flag": "--cleavages", "type": "number", "label": "Missed cleavages", "default": 2, "min": 0, "step": 1 },
+        { "flag": "--min-length", "type": "number", "label": "Min. length", "default": 7, "min": 1, "step": 1 },
+        { "flag": "--max-length", "type": "number", "label": "Max. length", "default": 60, "min": 1, "step": 1 },
+        { "flag": "--special-aas", "type": "text", "label": "Special AAs", "default": "KR" }
+      ] },
+    { "flag": "--protein_groups_out", "type": "save-file", "section": "main", "required": true, "extensions": ["txt"],
+      "label": "Protein groups output file", "help": "Protein groups output file, a subset of the MaxQuant proteinGroups.txt columns." },
+    { "flag": "--protein_group_fdr_threshold", "type": "number", "section": "main", "min": 0, "max": 1, "step": 0.01, "default": 0.01,
+      "label": "Protein group FDR threshold", "help": "Protein group-level FDR threshold for the rescuing procedure and the reported number of protein groups." },
+    { "flag": "--gene_level", "type": "checkbox", "section": "advanced",
+      "label": "Gene level", "help": "Report gene-level instead of protein group-level statistics; needs GN= in the fasta headers." },
+    { "flag": "--fasta_contains_decoys", "type": "checkbox", "section": "advanced",
+      "label": "Fasta contains decoys", "help": "Set if the fasta files already contain decoy protein sequences." }
+  ]
+}

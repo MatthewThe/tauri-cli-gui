@@ -1,0 +1,6 @@
+/target/
+/gen/
+# written by prepare.js
+/tauri.conf.json
+/backend/
+/icons/
