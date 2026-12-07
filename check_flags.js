@@ -11,6 +11,8 @@ const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const missing = flags.filter(f => !new RegExp("(^|[\\s,\\[])" + escape(f) + "([\\s,=\\]]|$)", "m").test(help));
 if (missing.length) {
   console.error("Not in " + config.app.executable + " --help: " + missing.join(" "));
+  // e.g. a traceback when the executable cannot start
+  console.error("\n" + config.app.executable + " --help printed:\n" + help.slice(0, 5000));
   process.exit(1);
 }
 console.log("All " + flags.length + " flags of gui.json are in " + config.app.executable + " --help.");
