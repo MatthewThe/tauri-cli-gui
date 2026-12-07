@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
-    - run: node --test tests/
+    - run: node --test tests/args.test.js
 
   build:
     needs: test

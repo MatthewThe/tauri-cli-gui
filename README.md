@@ -51,7 +51,7 @@ the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 ```sh
 node prepare.js <config_dir> <backend_dir> [version]
 cd src-tauri && cargo tauri dev      # or: cargo tauri build
-node --test tests/                   # the tests of ui/args.js
+node --test tests/args.test.js       # the tests of ui/args.js
 ```
 
 `prepare.js` validates `gui.json` and writes the files it is built from

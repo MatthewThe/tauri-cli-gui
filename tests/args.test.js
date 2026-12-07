@@ -1,4 +1,4 @@
-// Run with: node --test tests/
+// Run with: node --test tests/args.test.js
 const test = require("node:test");
 const assert = require("node:assert");
 const path = require("node:path");
